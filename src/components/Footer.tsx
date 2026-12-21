@@ -73,7 +73,7 @@ export function Footer() {
                 className="footer-social footer-social--text"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Группа ВКонтакте"
+                aria-label="VK — группа театра ВКонтакте"
               >
                 VK
               </a>

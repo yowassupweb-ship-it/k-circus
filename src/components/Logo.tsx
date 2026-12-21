@@ -18,7 +18,7 @@ export function Logo({ onDark = false, onClick }: LogoProps) {
         <Cat size={22} strokeWidth={1.9} />
       </span>
       <span className="brand__text">
-        <span className="brand__over">Театр кошек</span>
+        <span className="brand__over">Театр кошек</span>{' '}
         <span className="brand__name">Куклачёва</span>
       </span>
     </Link>

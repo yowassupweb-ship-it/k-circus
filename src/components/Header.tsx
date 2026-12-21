@@ -145,7 +145,7 @@ export function Header() {
 
   return (
     <>
-      <div className="topbar">
+      <aside className="topbar" aria-label="Анонс спектакля">
         <div className="container topbar__inner">
           <p className="topbar__text">
             <span className="topbar__dot" aria-hidden="true" />
@@ -157,7 +157,7 @@ export function Header() {
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
-      </div>
+      </aside>
 
       <header className="site-header">
         <div className="container site-header__inner">
@@ -288,9 +288,10 @@ export function Header() {
             </button>
           </div>
         </div>
+      </header>
 
-        {mobileOpen && (
-          <div id="mobile-menu" className="mobile-menu">
+      {mobileOpen && (
+        <div id="mobile-menu" className="mobile-menu">
             <div className="container mobile-menu__inner">
               <nav className="mobile-menu__nav" aria-label="Мобильная навигация">
                 <NavLink to="/afisha" className="mobile-menu__primary" onClick={closeAll}>
@@ -354,9 +355,8 @@ export function Header() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
-      </header>
+        </div>
+      )}
     </>
   );
 }

@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight, MapPin, Phone } from 'lucide-react';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import {
   CATS_HERO,
   CATS_NAV,
@@ -23,16 +23,12 @@ export function CatsPage() {
       <section className="cats-hero" aria-labelledby="cats-title">
         <div className="cats-hero__glow" aria-hidden="true" />
         <div className="container">
-          <nav className="crumbs" aria-label="Хлебные крошки">
-            <ol>
-              <li>
-                <Link to="/">Главная</Link>
-              </li>
-              <li>
-                <span>Специальный проект</span>
-              </li>
-            </ol>
-          </nav>
+          <Breadcrumbs
+            items={[
+              { label: 'Главная', to: '/' },
+              { label: 'Кошки Донбасса' },
+            ]}
+          />
           <div className="cats-hero__grid">
             <div className="cats-hero__copy">
               <span className="badge">{CATS_HERO.label}</span>

@@ -199,6 +199,17 @@ main {
   padding-bottom: 6px;
 }
 
+@media (max-width: 720px) {
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .section-head__link {
+    padding-bottom: 0;
+  }
+}
+
 /* ---------- Typography ---------- */
 
 .eyebrow {
@@ -517,6 +528,7 @@ main {
 }
 
 .chip-scroll {
+  position: relative;
   display: flex;
   gap: 8px;
   overflow-x: auto;
@@ -562,11 +574,12 @@ main {
 
 .chip__count {
   font-weight: 500;
-  opacity: 0.72;
+  opacity: 0.9;
   font-variant-numeric: tabular-nums;
 }
 
 .segmented {
+  position: relative;
   display: inline-flex;
   flex-wrap: nowrap;
   gap: 2px;
@@ -613,7 +626,7 @@ main {
 
 .segmented__count {
   font-weight: 500;
-  opacity: 0.65;
+  opacity: 1;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1072,4 +1085,8 @@ html[data-ovz] .cats-hero::before {
 
 html[data-ovz] .site-header {
   background: var(--bg) !important;
+}
+
+html[data-ovz] .site-header__theme {
+  display: none;
 }

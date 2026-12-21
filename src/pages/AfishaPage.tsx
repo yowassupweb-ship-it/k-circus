@@ -172,7 +172,7 @@ export function AfishaPage() {
                       id="afisha-search"
                       type="search"
                       className="field__control"
-                      placeholder="Спектакль или площадка"
+                      placeholder="Поиск по афише"
                       value={query}
                       onChange={(event) => {
                         setQuery(event.target.value);
@@ -228,13 +228,16 @@ export function AfishaPage() {
                         type="button"
                         className="date-chip"
                         aria-pressed={date === d}
-                        aria-label={`${formatDateLong(d)} — ${pluralize(count, PLURAL_EVENTS)}`}
                         onClick={() => setDate(date === d ? null : d)}
                       >
                         <span className="date-chip__top">
                           {tile.weekdayShort}, {tile.monthShort}
                         </span>
                         <span className="date-chip__day tabular">{tile.day}</span>
+                        <span className="sr-only">
+                          {' '}
+                          — {formatDateLong(d)}, {pluralize(count, PLURAL_EVENTS)}
+                        </span>
                       </button>
                     );
                   })}

@@ -33,8 +33,11 @@ export function ShowsPage() {
         </p>
       </PageHero>
 
-      <section className="section section--flush-top" aria-label="Список спектаклей">
+      <section className="section section--flush-top" aria-labelledby="shows-list-title">
         <div className="container">
+          <h2 id="shows-list-title" className="sr-only">
+            Список спектаклей
+          </h2>
           <div className="shows-grid">
             {productions.map((p) => (
               <ShowCard key={p.slug} production={p} />

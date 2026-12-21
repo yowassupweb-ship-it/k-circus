@@ -51,15 +51,10 @@ export function HallPage() {
         <div className="container">
           <div className="hall-grid">
             <div className="hall-scheme">
-              <button
-                type="button"
-                className="hall-scheme__zoom"
-                onClick={() => setZoomOpen(true)}
-                aria-label="Увеличить схему зала"
-              >
+              <button type="button" className="hall-scheme__zoom" onClick={() => setZoomOpen(true)}>
                 <img src={HALL_IMAGE} alt="Схема зрительного зала: партер, ложи 1 и 2, сцена" decoding="async" />
-                <span className="hall-scheme__hint" aria-hidden="true">
-                  <Maximize2 size={16} />
+                <span className="hall-scheme__hint">
+                  <Maximize2 size={16} aria-hidden="true" />
                   Нажмите, чтобы увеличить
                 </span>
               </button>

@@ -53,7 +53,7 @@ export function TroupePage() {
             {PEOPLE.map((person) => (
               <li key={person.name} className="person-card">
                 <div className="person-card__photo">
-                  <img src={person.img} alt={`${person.name}${person.role ? ` — ${person.role}` : ''}`} loading="lazy" decoding="async" />
+                  <img src={person.img} alt="" loading="lazy" decoding="async" />
                 </div>
                 <h3 className="person-card__name">{person.name}</h3>
                 {person.role && <p className="person-card__role">{person.role}</p>}
@@ -83,7 +83,7 @@ export function TroupePage() {
             {ANIMALS.map((animal) => (
               <li key={animal.name} className="animal-card">
                 <div className="animal-card__photo">
-                  <img src={animal.img} alt={animal.name} loading="lazy" decoding="async" />
+                  <img src={animal.img} alt="" loading="lazy" decoding="async" />
                 </div>
                 <h3 className="animal-card__name">{animal.name}</h3>
               </li>

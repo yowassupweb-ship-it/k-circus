@@ -32,6 +32,7 @@ export function FaqPage() {
         <div className="container">
           <div className="faq-layout">
             <div className="faq-main">
+              <h2 className="sr-only">Вопросы и ответы</h2>
               <Accordion items={ITEMS} defaultOpen="1" />
             </div>
             <aside className="faq-aside card card--pad" aria-labelledby="faq-help-title">

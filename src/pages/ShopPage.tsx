@@ -31,8 +31,11 @@ export function ShopPage() {
         </p>
       </PageHero>
 
-      <section className="section section--flush-top" aria-label="Книги">
+      <section className="section section--flush-top" aria-labelledby="shop-list-title">
         <div className="container">
+          <h2 id="shop-list-title" className="sr-only">
+            Книги в продаже
+          </h2>
           <Link to="/shop/22" className="shop-banner" aria-label="Открыть книгу «Уроки доброты. Чистота — залог здоровья»">
             <img src={SHOP_BANNER} alt="Уроки доброты — книги Юрия Куклачёва" decoding="async" />
           </Link>
@@ -56,10 +59,10 @@ export function ShopPage() {
                         type="button"
                         className="btn btn--primary btn--sm"
                         onClick={() => add(product.id)}
-                        aria-label={`Добавить «${product.title}» в корзину${qty > 0 ? `, уже в корзине: ${qty}` : ''}`}
                       >
                         <ShoppingBag size={16} aria-hidden="true" />
                         {qty > 0 ? `В корзине: ${qty}` : 'В корзину'}
+                        <span className="sr-only">: «{product.title}»</span>
                       </button>
                     </div>
                   </div>

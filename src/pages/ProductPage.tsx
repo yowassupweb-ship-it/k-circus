@@ -109,14 +109,10 @@ export function ProductPage() {
                   </h3>
                   <div className="product-card__foot">
                     <span className="product-card__price">{formatPrice(p.price)}</span>
-                    <button
-                      type="button"
-                      className="btn btn--secondary btn--sm"
-                      onClick={() => add(p.id)}
-                      aria-label={`Добавить «${p.title}» в корзину`}
-                    >
+                    <button type="button" className="btn btn--secondary btn--sm" onClick={() => add(p.id)}>
                       <ShoppingBag size={15} aria-hidden="true" />
                       В корзину
+                      <span className="sr-only">: «{p.title}»</span>
                     </button>
                   </div>
                 </div>

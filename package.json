@@ -8,7 +8,9 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "qa": "node scripts/qa.mjs"
+    "qa:tour": "node scripts/qa-tour.mjs",
+    "qa:interact": "node scripts/qa-interact.mjs",
+    "qa:axe": "node scripts/qa-axe.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

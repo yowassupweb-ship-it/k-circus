@@ -117,6 +117,15 @@
   margin-top: 24px;
 }
 
+.home-events__more .btn {
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+  padding-block: 10px;
+  line-height: 1.25;
+  text-align: center;
+}
+
 /* Home: about band */
 
 .about-band {
@@ -564,6 +573,7 @@
 }
 
 .date-chip {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1395,6 +1405,13 @@
 
 .troupe-count {
   padding-bottom: 8px;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .troupe-count {
+    display: none;
+  }
 }
 
 .people-grid {
@@ -1866,13 +1883,13 @@
   box-shadow: none;
 }
 
-.contacts-block--soft h3 {
+.contacts-block--soft :is(h2, h3) {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.contacts-block--soft h3 svg {
+.contacts-block--soft :is(h2, h3) svg {
   flex-shrink: 0;
   color: var(--accent);
 }

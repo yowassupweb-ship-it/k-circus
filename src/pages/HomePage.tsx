@@ -100,7 +100,7 @@ export function HomePage() {
           </div>
           <div className="home-events__more">
             <Link to="/afisha" className="btn btn--secondary">
-              Смотреть все события и площадки
+              Смотреть всю афишу
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <p className="small muted">Билеты — на tickets.mos.ru и intickets.ru</p>

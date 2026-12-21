@@ -16,7 +16,7 @@ export function EmptyState({ icon, title, text, action }: EmptyStateProps) {
           {icon}
         </div>
       )}
-      <h3 className="h3">{title}</h3>
+      <h2 className="h3">{title}</h2>
       {text && <p className="muted">{text}</p>}
       {action && <div className="empty-state__action">{action}</div>}
     </div>
