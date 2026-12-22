@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Clock, MapPin } from 'lucide-react';
+import { Clock, MapPin } from 'lucide-react';
 import type { ScheduleEvent } from '../data/schedule';
 import type { Production } from '../data/productions';
 import { VENUES } from '../data/site';
@@ -28,7 +28,7 @@ export function EventRow({ event, production, showDate = false }: EventRowProps)
       )}
 
       <Link to={showUrl} className="event-row__thumb" tabIndex={-1} aria-hidden="true">
-        <img src={image} alt="" width="144" height="108" loading="lazy" decoding="async" />
+        <img src={image} alt="" width="176" height="112" loading="lazy" decoding="async" />
       </Link>
 
       <div className="event-row__body">
@@ -62,7 +62,6 @@ export function EventRow({ event, production, showDate = false }: EventRowProps)
           rel="noopener noreferrer"
         >
           Купить билет
-          <ArrowUpRight size={16} aria-hidden="true" />
           <span className="sr-only"> (откроется в новой вкладке)</span>
         </a>
         <Link className="btn btn--secondary btn--sm" to={showUrl}>

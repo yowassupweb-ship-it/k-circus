@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Clock, Eye, Mail, MapPin, QrCode, Send } from 'lucide-react';
+import { Clock, Eye, Mail, MapPin } from 'lucide-react';
+import { TelegramMark, VkMark } from './SocialMarks';
 import { Logo } from './Logo';
 import { SITE } from '../data/site';
 import { useAccessibility } from '../context/AccessibilityContext';
@@ -61,21 +62,21 @@ export function Footer() {
             <div className="site-footer__socials">
               <a
                 href={SITE.telegram}
-                className="footer-social"
+                className="footer-social footer-social--tg"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Telegram-канал театра"
               >
-                <Send size={18} aria-hidden="true" />
+                <TelegramMark size={26} /> Telegram
               </a>
               <a
                 href={SITE.vk}
-                className="footer-social footer-social--text"
+                className="footer-social footer-social--vk"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="VK — группа театра ВКонтакте"
               >
-                VK
+                <VkMark size={28} /> ВКонтакте
               </a>
             </div>
           </div>
@@ -121,15 +122,11 @@ export function Footer() {
         </div>
 
         <div className="site-footer__refund">
-          <div className="site-footer__refund-qr">
-            <img src={SITE.refundQr} width="88" height="88" alt="QR-код для возврата билета Мосбилета" loading="lazy" />
-          </div>
           <div className="site-footer__refund-text">
             <p className="site-footer__refund-title">
-              <QrCode size={18} aria-hidden="true" />
               Возврат билетов Мосбилета
             </p>
-            <p>Для возврата билета перейдите по QR-коду или откройте форму возврата.</p>
+            <p>Для возврата билета откройте форму возврата.</p>
           </div>
           <a
             href={SITE.refundUrl}
@@ -138,7 +135,6 @@ export function Footer() {
             rel="noopener noreferrer"
           >
             Форма возврата
-            <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </div>
 
@@ -147,8 +143,9 @@ export function Footer() {
             © 2026 {SITE.legalName}. {SITE.addressFull}.
           </p>
           <div className="site-footer__legal">
-            <a href={SITE.culture} target="_blank" rel="noopener noreferrer">
-              Департамент культуры города Москвы
+            <a className="institution" href={SITE.culture} target="_blank" rel="noopener noreferrer">
+              <img src="/assets/img/logo_dep.png" alt="" width="35" height="40" />
+              <span>Учреждение, подведомственное<br />Департаменту культуры города Москвы</span>
             </a>
             <button type="button" className="site-footer__linkbtn" onClick={handleOvz}>
               <Eye size={15} aria-hidden="true" />

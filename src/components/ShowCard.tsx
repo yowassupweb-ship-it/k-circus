@@ -51,7 +51,6 @@ export function ShowCard({ production: p, variant = 'grid' }: ShowCardProps) {
     <article className={`show-card${feature ? ' show-card--feature' : ''}`}>
       <Link to={url} className="show-card__media" tabIndex={-1} aria-hidden="true">
         <img src={p.image} alt="" loading="lazy" decoding="async" />
-        {p.tag && <span className="badge badge--on-image show-card__badge">{p.tag}</span>}
       </Link>
       <div className="show-card__body">
         <h3 className={feature ? 'h3 show-card__title' : 'h4 show-card__title'}>
@@ -60,6 +59,7 @@ export function ShowCard({ production: p, variant = 'grid' }: ShowCardProps) {
         {p.subtitle && <p className="show-card__sub">{p.subtitle}</p>}
         {feature && excerpt && <p className="show-card__excerpt">{excerpt}</p>}
         <p className="show-card__meta">
+          {p.tag && <span className="badge">{p.tag}</span>}
           {next && (
             <span>
               <CalendarDays size={14} aria-hidden="true" />

@@ -1,18 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronDown,
-  Eye,
-  Menu,
-  Moon,
-  Phone,
-  Send,
-  ShoppingBag,
-  Sun,
-  X,
-} from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Phone } from 'lucide-react';
+import { HeaderSymbol } from './HeaderSymbol';
+import { BuyTicketLink } from './TheatreLinks';
+import { TelegramMark } from './SocialMarks';
 import { Logo } from './Logo';
 import { SITE } from '../data/site';
 import { useAccessibility } from '../context/AccessibilityContext';
@@ -114,6 +105,14 @@ export function Header() {
     };
   }, [aboutOpen]);
 
+  useEffect(() => {
+    if (!mobileOpen || settings.enabled) return;
+    const wide = window.matchMedia('(min-width: 1151px)');
+    const onResize = () => { if (wide.matches) setMobileOpen(false); };
+    wide.addEventListener('change', onResize);
+    return () => wide.removeEventListener('change', onResize);
+  }, [mobileOpen, settings.enabled]);
+
   // Lock body scroll while the mobile menu is open
   useEffect(() => {
     if (!mobileOpen) return;
@@ -139,26 +138,38 @@ export function Header() {
     }
   };
 
+  const tools = (
+    <div className="header-tools">
+      <button type="button" className="site-header__theme" onClick={toggleTheme}>
+        <HeaderSymbol name={theme === 'dark' ? 'sun' : 'moon'} />
+        {theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+      </button>
+      <button type="button" className="site-header__eye" onClick={handleOvz}
+        aria-label="Версия для слабовидящих" aria-pressed={settings.enabled}>
+        <HeaderSymbol name="glasses" />
+        Для слабовидящих
+      </button>
+      <Link to="/cart" className="site-header__cart" onClick={closeAll}
+        aria-label={`Корзина: ${count} ${plural(count, PLURAL_ITEMS)}`}>
+        <HeaderSymbol name="basket" />
+        Корзина
+        {count > 0 && <span className="cart-badge" aria-hidden="true">{count > 99 ? '99+' : count}</span>}
+      </Link>
+    </div>
+  );
+
   const aboutActive = ABOUT_PATHS.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
 
   const navClass = ({ isActive }: { isActive: boolean }) => `main-nav__link${isActive ? ' is-active' : ''}`;
 
   return (
     <>
-      <aside className="topbar" aria-label="Анонс спектакля">
-        <div className="container topbar__inner">
-          <p className="topbar__text">
-            <span className="topbar__dot" aria-hidden="true" />
-            <span className="topbar__long">Бенефис «Самый добрый клоун» — 27 и 28 февраля в Театре Эстрады</span>
-            <span className="topbar__short">Бенефис «Самый добрый клоун» · 27–28 февраля</span>
-          </p>
-          <Link to="/shows/benefis-moskva" className="topbar__link">
-            Билеты
-            <ArrowRight size={14} aria-hidden="true" />
-          </Link>
+      <nav className="service-bar" aria-label="Касса и настройки сайта">
+        <div className="container service-bar__inner">
+          <a className="service-bar__phone" href={SITE.phoneCashierHref}>Касса театра <b>{SITE.phoneCashier}</b></a>
+          {tools}
         </div>
-      </aside>
-
+      </nav>
       <header className="site-header">
         <div className="container site-header__inner">
           <Logo onClick={closeAll} />
@@ -241,50 +252,17 @@ export function Header() {
           </nav>
 
           <div className="site-header__actions">
+            <BuyTicketLink />
             <button
               type="button"
-              className="icon-btn site-header__theme"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
-              title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
-            >
-              {theme === 'dark' ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
-            </button>
-            <button
-              type="button"
-              className="icon-btn site-header__eye"
-              onClick={handleOvz}
-              aria-label="Версия для слабовидящих"
-              aria-pressed={settings.enabled}
-              title="Версия для слабовидящих"
-            >
-              <Eye size={20} aria-hidden="true" />
-            </button>
-            <Link
-              to="/cart"
-              className="icon-btn site-header__cart"
-              aria-label={`Корзина: ${count} ${plural(count, PLURAL_ITEMS)}`}
-              title="Корзина"
-            >
-              <ShoppingBag size={20} aria-hidden="true" />
-              {count > 0 && (
-                <span className="cart-badge" aria-hidden="true">
-                  {count > 99 ? '99+' : count}
-                </span>
-              )}
-            </Link>
-            <Link to="/afisha" className="btn btn--primary btn--sm site-header__cta">
-              Купить билет
-            </Link>
-            <button
-              type="button"
-              className="icon-btn site-header__burger"
+              className="site-header__burger"
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
-              aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'}
+              aria-label={mobileOpen ? 'Закрыть меню' : 'Меню'}
               onClick={() => setMobileOpen((v) => !v)}
             >
-              {mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+              <HeaderSymbol name={mobileOpen ? 'close' : 'menu'} />
+              {mobileOpen ? 'Закрыть' : 'Меню'}
             </button>
           </div>
         </div>
@@ -293,6 +271,7 @@ export function Header() {
       {mobileOpen && (
         <div id="mobile-menu" className="mobile-menu">
             <div className="container mobile-menu__inner">
+              {tools}
               <nav className="mobile-menu__nav" aria-label="Мобильная навигация">
                 <NavLink to="/afisha" className="mobile-menu__primary" onClick={closeAll}>
                   Афиша
@@ -341,18 +320,10 @@ export function Header() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Send size={17} aria-hidden="true" />
+                    <TelegramMark />
                     Telegram
                   </a>
                 </div>
-                <button type="button" className="btn btn--ghost btn--block" onClick={handleOvz}>
-                  <Eye size={18} aria-hidden="true" />
-                  Версия для слабовидящих
-                </button>
-                <button type="button" className="btn btn--ghost btn--block" onClick={toggleTheme}>
-                  {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-                  {theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
-                </button>
               </div>
             </div>
         </div>

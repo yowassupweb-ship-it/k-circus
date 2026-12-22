@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { usePageMeta } from '../lib/hooks';
 
 export function NotFoundPage() {
@@ -21,7 +20,6 @@ export function NotFoundPage() {
         <div className="not-found__actions">
           <Link to="/afisha" className="btn btn--primary btn--lg">
             Открыть афишу
-            <ArrowRight size={18} aria-hidden="true" />
           </Link>
           <Link to="/" className="btn btn--secondary btn--lg">
             На главную

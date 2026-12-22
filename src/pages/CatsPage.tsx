@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, MapPin, Phone } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import {
   CATS_HERO,
@@ -21,7 +21,6 @@ export function CatsPage() {
   return (
     <div className="cats-page">
       <section className="cats-hero" aria-labelledby="cats-title">
-        <div className="cats-hero__glow" aria-hidden="true" />
         <div className="container">
           <Breadcrumbs
             items={[
@@ -39,7 +38,6 @@ export function CatsPage() {
               <div className="cats-hero__actions">
                 <a href={CATS_HERO.cta.href} className="btn btn--primary btn--lg">
                   {CATS_HERO.cta.label}
-                  <ArrowDown size={18} aria-hidden="true" />
                 </a>
                 <a href="#stories" className="btn btn--secondary btn--lg">
                   Истории кошек

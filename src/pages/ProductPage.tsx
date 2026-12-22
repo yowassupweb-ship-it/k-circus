@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Check, ShoppingBag } from 'lucide-react';
+import { BookCartButton } from '../components/BookCartButton';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { NotFoundPage } from './NotFoundPage';
 import { PRODUCTS, SHOP_REQUISITES } from '../data/shop';
@@ -48,12 +49,11 @@ export function ProductPage() {
               <div className="product-detail__actions">
                 <button type="button" className="btn btn--primary btn--lg" onClick={() => add(product.id)}>
                   <ShoppingBag size={18} aria-hidden="true" />
-                  {inCart > 0 ? `Добавить ещё (в корзине: ${inCart})` : 'Добавить в корзину'}
+                  {inCart > 0 ? `В корзине (${inCart}) · Добавить ещё` : 'Добавить в корзину'}
                 </button>
                 {count > 0 && (
                   <Link to="/cart" className="btn btn--secondary btn--lg">
                     Перейти в корзину ({count})
-                    <ArrowRight size={17} aria-hidden="true" />
                   </Link>
                 )}
               </div>
@@ -109,11 +109,7 @@ export function ProductPage() {
                   </h3>
                   <div className="product-card__foot">
                     <span className="product-card__price">{formatPrice(p.price)}</span>
-                    <button type="button" className="btn btn--secondary btn--sm" onClick={() => add(p.id)}>
-                      <ShoppingBag size={15} aria-hidden="true" />
-                      В корзину
-                      <span className="sr-only">: «{p.title}»</span>
-                    </button>
+                    <BookCartButton book={p} secondary />
                   </div>
                 </div>
               </article>

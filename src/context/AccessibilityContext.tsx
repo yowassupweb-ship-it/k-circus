@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { usePersistentState } from '../lib/hooks';
 
 export type OvzTheme = 'white' | 'black' | 'blue';
 export type OvzImages = 'color' | 'bw' | 'hide';
@@ -44,8 +43,25 @@ interface AccessibilityContextValue {
 
 const AccessibilityContext = createContext<AccessibilityContextValue | null>(null);
 
+const OVZ_STORAGE_KEY = 'k-circus:ovz';
+
+/** Настройки отображения помним, но сам режим при каждом открытии сайта выключен:
+ *  раньше включённый однажды режим оставался включённым после перезагрузки страницы. */
+function readInitialSettings(): OvzSettings {
+  try {
+    const raw = window.localStorage.getItem(OVZ_STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<OvzSettings>;
+      return { ...OVZ_DEFAULTS, ...saved, enabled: false };
+    }
+  } catch {
+    /* ignore */
+  }
+  return OVZ_DEFAULTS;
+}
+
 export function AccessibilityProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = usePersistentState<OvzSettings>('k-circus:ovz', OVZ_DEFAULTS);
+  const [settings, setSettings] = useState<OvzSettings>(readInitialSettings);
   const [panelOpen, setPanelOpen] = useState(false);
 
   useEffect(() => {
@@ -63,6 +79,11 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
         html.removeAttribute(attr);
       }
       html.style.removeProperty('--ovz-scale');
+    }
+    try {
+      window.localStorage.setItem(OVZ_STORAGE_KEY, JSON.stringify(settings));
+    } catch {
+      /* ignore */
     }
   }, [settings]);
 

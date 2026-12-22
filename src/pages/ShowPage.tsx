@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowDown, ArrowUpRight, CalendarDays, Clock, Images, MapPin, Send } from 'lucide-react';
+import { CalendarDays, Clock, Images, MapPin } from 'lucide-react';
+import { TelegramMark } from '../components/SocialMarks';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ShowCard } from '../components/ShowCard';
 import { Lightbox } from '../components/Lightbox';
@@ -24,11 +25,13 @@ import {
 import { usePageMeta } from '../lib/hooks';
 
 const PHOTO_PREVIEW_COUNT = 8;
+const SESSION_PREVIEW_COUNT = 4;
 
 export function ShowPage() {
   const { slug } = useParams();
   const production = getProduction(slug);
   const [lightboxIndex, setLightboxIndex] = useState(-1);
+  const [allDates, setAllDates] = useState(() => window.location.hash === '#dates');
   const [showAll, setShowAll] = useState(false);
 
   usePageMeta(
@@ -46,10 +49,14 @@ export function ShowPage() {
   const others = productionsByNextDate()
     .filter((p) => p.slug !== production.slug)
     .slice(0, 3);
-  const datesSummary =
-    events.length > 0
-      ? `${formatDayMonth(events[0].date)} — ${formatDayMonth(events[events.length - 1].date)}`
-      : '';
+  const dates = [...new Set(events.map(event => event.date))];
+  const [first, second] = dates;
+  const last = dates.at(-1);
+  let datesSummary = first ? formatDayMonth(first) : '';
+  if (second && last) {
+    const start = first.slice(0, 7) === last.slice(0, 7) ? Number(dateTile(first).day) : formatDayMonth(first);
+    datesSummary = `${start}${dates.length === 2 ? ' и ' : ' — '}${formatDayMonth(last)}`;
+  }
 
   return (
     <>
@@ -97,7 +104,7 @@ export function ShowPage() {
                   <div>
                     <dt>
                       <CalendarDays size={15} aria-hidden="true" />
-                      Даты
+                      {dates.length === 1 ? 'Дата' : 'Даты'}
                     </dt>
                     <dd>{datesSummary}</dd>
                   </div>
@@ -113,13 +120,11 @@ export function ShowPage() {
                     className="btn btn--primary btn--lg"
                   >
                     Купить билет
-                    <ArrowUpRight size={18} aria-hidden="true" />
                     <span className="sr-only"> (откроется в новой вкладке)</span>
                   </a>
                 ) : null}
-                <a href="#dates" className="btn btn--secondary btn--lg">
-                  {events.length > 1 ? `Все даты (${events.length})` : 'Ближайшие даты'}
-                  <ArrowDown size={17} aria-hidden="true" />
+                <a href="#dates" className="btn btn--secondary btn--lg" onClick={() => setAllDates(true)}>
+                  {events.length > 1 ? `Все сеансы (${events.length})` : 'Даты и билеты'}
                 </a>
               </div>
             </div>
@@ -128,8 +133,8 @@ export function ShowPage() {
               <img
                 src={production.image}
                 alt={`Афиша спектакля «${production.title}»`}
-                width="800"
-                height="600"
+                width="880"
+                height="560"
                 decoding="async"
               />
             </div>
@@ -137,22 +142,88 @@ export function ShowPage() {
         </div>
       </section>
 
-      <section className="section section--flush-top show-about" aria-labelledby="show-about-title">
+      <section className="section section--canvas show-dates" id="dates" aria-labelledby="show-dates-title">
+        <div className="container">
+          <div className="show-dates__head">
+            <h2 className="h2" id="show-dates-title">Даты и билеты</h2>
+            {events.length > SESSION_PREVIEW_COUNT && (
+              <button
+                type="button"
+                className="show-dates__toggle"
+                aria-expanded={allDates}
+                aria-controls="show-sessions"
+                onClick={() => setAllDates(value => !value)}
+              >
+                {allDates ? 'Только ближайшие' : `Все сеансы (${events.length})`}
+              </button>
+            )}
+          </div>
+
+          {events.length > 0 ? (
+            <ul className="date-list" id="show-sessions">
+              {events.map((event, index) => {
+                const v = VENUES[event.venue];
+                const tile = dateTile(event.date);
+                return (
+                  <li key={event.id} className="date-row" hidden={!allDates && index >= SESSION_PREVIEW_COUNT}>
+                    <div className="date-row__date">
+                      <span className="date-row__day tabular">{tile.day}</span>
+                      <span className="date-row__month">
+                        {tile.monthGen}
+                        <span className="date-row__wd"> · {weekdayShort(event.date)}</span>
+                      </span>
+                      <span className="date-row__time tabular">{event.time}</span>
+                      <span className="sr-only">{weekdayFull(event.date)}</span>
+                    </div>
+                    <div className="date-row__venue">
+                      <strong>{v.name}</strong>
+                      <span>{v.city}, {v.address}</span>
+                    </div>
+                    <a
+                      href={event.buyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Купить билет на ${formatDayMonth(event.date)} в ${event.time} (откроется в новой вкладке)`}
+                      className="btn btn--primary btn--sm date-row__buy"
+                    >
+                      Купить билет
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="card card--flat">
+              <EmptyState
+                icon={<CalendarDays size={26} />}
+                title="Даты пока не объявлены"
+                text="Следите за анонсами в Telegram-канале театра — там новости появляются первыми."
+                action={
+                  <a href={SITE.telegram} target="_blank" rel="noopener noreferrer" className="btn btn--primary">
+                    <TelegramMark />
+                    Telegram-канал
+                  </a>
+                }
+              />
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="section show-about" aria-labelledby="show-about-title">
         <div className="container">
           <div className="show-about__grid">
             <div className="show-about__aside">
               <span className="eyebrow">О спектакле</span>
               <h2 className="h2" id="show-about-title">
-                {production.descriptionHtml ? 'Сюжет' : 'Скоро'}
+                {production.descriptionHtml ? production.descriptionHeading ?? 'Сюжет' : 'Скоро'}
               </h2>
             </div>
             <div className="show-about__body">
               {production.descriptionHtml ? (
                 <div className="prose" dangerouslySetInnerHTML={{ __html: production.descriptionHtml }} />
               ) : (
-                <p className="lead">
-                  Подробное описание спектакля скоро появится. Ближайшие даты и билеты — в разделе ниже.
-                </p>
+                <p className="lead">Подробное описание спектакля скоро появится.</p>
               )}
             </div>
           </div>
@@ -199,74 +270,6 @@ export function ShowPage() {
           </div>
         </section>
       )}
-
-      <section className="section section--canvas" id="dates" aria-labelledby="show-dates-title">
-        <div className="container">
-          <div className="section-head">
-            <div className="section-head__text">
-              <span className="eyebrow">Билеты</span>
-              <h2 className="h2" id="show-dates-title">
-                Ближайшие даты
-              </h2>
-              <p className="lead">Выберите удобный день — билеты продаются на сайтах билетных операторов.</p>
-            </div>
-          </div>
-
-          {events.length > 0 ? (
-            <ul className="date-list">
-              {events.map((event) => {
-                const v = VENUES[event.venue];
-                const tile = dateTile(event.date);
-                return (
-                  <li key={event.id} className="date-row">
-                    <div className="date-row__date">
-                      <span className="date-row__day tabular">{tile.day}</span>
-                      <span className="date-row__month">
-                        {tile.monthGen}
-                        <span className="date-row__wd"> · {weekdayShort(event.date)}</span>
-                      </span>
-                    </div>
-                    <div className="date-row__info">
-                      <span className="date-row__time tabular">{event.time}</span>
-                      <span className="date-row__venue">
-                        <strong>{v.name}</strong>
-                        <span>
-                          {v.address}, {v.city}
-                        </span>
-                      </span>
-                      <span className="sr-only">{weekdayFull(event.date)}</span>
-                    </div>
-                    <a
-                      href={event.buyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--primary btn--sm date-row__buy"
-                    >
-                      Купить билет
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                      <span className="sr-only"> (откроется в новой вкладке)</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <div className="card card--flat">
-              <EmptyState
-                icon={<CalendarDays size={26} />}
-                title="Даты пока не объявлены"
-                text="Следите за анонсами в Telegram-канале театра — там новости появляются первыми."
-                action={
-                  <a href={SITE.telegram} target="_blank" rel="noopener noreferrer" className="btn btn--primary">
-                    <Send size={17} aria-hidden="true" />
-                    Telegram-канал
-                  </a>
-                }
-              />
-            </div>
-          )}
-        </div>
-      </section>
 
       {others.length > 0 && (
         <section className="section" aria-labelledby="show-others-title">

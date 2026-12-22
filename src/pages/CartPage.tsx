@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
-  ArrowRight,
   CheckCircle2,
   Minus,
   Plus,
@@ -106,7 +105,6 @@ export function CartPage() {
               <div className="row row-wrap">
                 <Link to="/shop" className="btn btn--primary">
                   Вернуться в магазин
-                  <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <Link to="/" className="btn btn--secondary">
                   На главную
@@ -147,7 +145,6 @@ export function CartPage() {
                 action={
                   <Link to="/shop" className="btn btn--primary">
                     Перейти в магазин
-                    <ArrowRight size={17} aria-hidden="true" />
                   </Link>
                 }
               />
@@ -309,12 +306,7 @@ export function CartPage() {
                         <span className="btn__spinner" aria-hidden="true" />
                         Оформляем…
                       </>
-                    ) : (
-                      <>
-                        Оформить заказ
-                        <ArrowRight size={17} aria-hidden="true" />
-                      </>
-                    )}
+                    ) : 'Оформить заказ'}
                   </button>
                   <p className="small muted">
                     Оплата и получение книг — по согласованию с менеджером после оформления заказа.

@@ -115,7 +115,6 @@ export function FeedbackPage() {
                     </button>
                     <Link to="/faq" className="btn btn--secondary">
                       Частые вопросы
-                      <ArrowRight size={16} aria-hidden="true" />
                     </Link>
                   </div>
                 </div>

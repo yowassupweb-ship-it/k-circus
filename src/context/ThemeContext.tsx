@@ -36,7 +36,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#fbfbfd');
+    if (meta) meta.setAttribute('content', getComputedStyle(html).getPropertyValue('--bg').trim());
   }, [theme]);
 
   const setTheme = useCallback((next: Theme) => setThemeState(next), []);

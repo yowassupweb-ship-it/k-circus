@@ -105,13 +105,23 @@ const count = (page, sel) => page.$$eval(sel, (els) => els.length).catch(() => 0
   // reset via chip toggle
   await page.click('.date-chip');
   await sleep(200);
-  // venue select
-  await page.select('#afisha-venue', 'theatre');
+  // Custom venue combobox. Browsing options and cancelling must not filter the list.
+  await page.click('#afisha-venue');
+  await page.keyboard.press('End');
+  await page.keyboard.press('Escape');
+  const cancelled = await page.$eval('#afisha-venue', el =>
+    el.getAttribute('aria-expanded') === 'false' && el.textContent === 'Все площадки' && document.activeElement === el);
+  check('afisha: Escape cancels venue selection', cancelled && await count(page, '.event-row') === 38);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
   await sleep(250);
   const venueRows = await count(page, '.event-row');
   check('afisha: venue filter works', venueRows > 0 && venueRows < 38, `rows=${venueRows}`);
   // search
-  await page.select('#afisha-venue', 'all');
+  await page.click('#afisha-venue');
+  await page.waitForSelector('#afisha-venue-list [role="option"]', { visible: true });
+  await page.click('#afisha-venue-list [role="option"]:first-child');
+  check('afisha: all venues by pointer', await count(page, '.event-row') === 38);
   await page.type('#afisha-search', 'кот');
   await sleep(300);
   const searchRows = await count(page, '.event-row');
@@ -152,6 +162,14 @@ const count = (page, sel) => page.$$eval(sel, (els) => els.length).catch(() => 0
   await page.goto(BASE + '/shows/koty-chempiony', { waitUntil: 'networkidle2' });
   const dateRows = await count(page, '.date-row');
   check('show: dates list rendered', dateRows >= 5, `rows=${dateRows}`);
+  check('show: sessions above description and photos', await page.evaluate(() => {
+    const dates = document.getElementById('dates');
+    return dates.previousElementSibling.matches('.show-hero') && dates.nextElementSibling.matches('.show-about');
+  }));
+  check('show: long schedule initially compact', await count(page, '.date-row:not([hidden])') === 4);
+  await page.click('.show-dates__toggle');
+  check('show: all sessions expand', await count(page, '.date-row:not([hidden])') === dateRows);
+  await page.click('.show-dates__toggle');
   const photos = await count(page, '.gallery-grid__item');
   check('show: gallery preview limited to 8', photos === 8, `photos=${photos}`);
   await page.click('.gallery-grid__item');
@@ -171,6 +189,19 @@ const count = (page, sel) => page.$$eval(sel, (els) => els.length).catch(() => 0
   await sleep(200);
   const allPhotos = await count(page, '.gallery-grid__item');
   check('show: show-all gallery expands', allPhotos === 34, `photos=${allPhotos}`);
+  await page.close();
+}
+
+{
+  const page = await newPage(390, 844);
+  await page.goto(BASE + '/shows/benefis-spb#dates', { waitUntil: 'networkidle2' });
+  await page.waitForFunction(() => {
+    const top = document.getElementById('dates').getBoundingClientRect().top;
+    return top >= document.querySelector('.site-header').getBoundingClientRect().bottom && top < 125;
+  });
+  const urls = await page.$$eval('.date-row:not([hidden]) a', links => links.map(link => link.href));
+  check('show: both benefit performances have distinct booking links', urls.length === 2 && new Set(urls).size === 2);
+  check('show: benefit poster appears only in hero', await count(page, '.show-hero img') === 1 && await count(page, '.show-about img') === 0);
   await page.close();
 }
 
@@ -300,6 +331,119 @@ const count = (page, sel) => page.$$eval(sel, (els) => els.length).catch(() => 0
     const path = await page.evaluate(() => location.pathname);
     check(`redirect: ${from} -> ${to}`, path === to, path);
   }
+  await page.close();
+}
+
+/* ---------- Original posters, seat map and troupe ---------- */
+{
+  const page = await newPage();
+  await page.goto(BASE + '/afisha', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.event-row__thumb img');
+  check('posters: the schedule uses originals', await page.$$eval('.event-row__thumb img', images =>
+    images.length > 0 && images.every(img => /^\/(intickets|uploads)\//.test(new URL(img.src).pathname))));
+  await page.goto(BASE + '/hall', { waitUntil: 'networkidle2' });
+  check('hall: the scheme and info panels align', await page.evaluate(() =>
+    Math.abs(document.querySelector('.hall-scheme').getBoundingClientRect().bottom -
+      document.querySelector('.hall-info').getBoundingClientRect().bottom) <= 1));
+  await page.goto(BASE + '/troupe#animals', { waitUntil: 'networkidle2' });
+  check('animals: three rows', await count(page, '.animal-reel') === 3);
+  await page.click('.animal-control:first-child');
+  check('animals: all rows pause', await page.$$eval('.animal-reel', rows =>
+    rows.every(row => getComputedStyle(row).animationPlayState === 'paused')));
+  await page.click('.animal-control:last-child');
+  check('animals: show all without duplicates', await count(page, '.animals-grid .animal-card') === 35);
+  await page.click('.animal-control:last-child');
+  check('animals: return to moving rows', await count(page, '.animal-reel') === 3);
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.waitForSelector('.animals-grid');
+  check('animals: no moving rows with reduced motion', await count(page, '.animal-reel') === 0);
+  await page.close();
+}
+
+/* ---------- Cart count in related books ---------- */
+{
+  const page = await newPage(390, 844);
+  await page.goto(BASE + '/shop/22', { waitUntil: 'networkidle2' });
+  const button = '.product-card--small .btn';
+  await page.click(button);
+  await page.waitForSelector('.toast__link');
+  check('shop: recommendation and toast show quantity', (await text(page, button)).includes('(1)') &&
+    (await text(page, '.toast__link')).includes('(1)'));
+  await page.click(button);
+  check('shop: second click adds the same book', (await text(page, button)).includes('(2)'));
+  await page.reload({ waitUntil: 'networkidle2' });
+  check('shop: recommendation quantity persists', (await text(page, button)).includes('(2)'));
+  await page.close();
+}
+
+/* ---------- Cat duet ---------- */
+{
+  const page = await newPage(390, 844);
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.playbill__heading');
+  check('playbill: no cat duet on home', await count(page, '.cat-duet') === 0);
+  await page.click('.about-band__story');
+  await page.waitForSelector('#debut button.cat-duet');
+  check('cats: story linked from home', page.url().endsWith('/history#debut'));
+  await page.waitForSelector('.cat-duet[data-playing]', { timeout: 5000 });
+  const playing = () => page.$eval('.cat-duet', (el) =>
+    el.getAnimations({ subtree: true }).some((a) => a.playState === 'running' && a instanceof CSSAnimation),
+  );
+  check('cats: the act starts in view', await playing());
+  // Native page transitions temporarily paint a snapshot above the new controls.
+  await page.waitForFunction(() => {
+    const cats = document.querySelector('#debut button.cat-duet');
+    const { left, top, width, height } = cats.getBoundingClientRect();
+    return cats.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  }, { timeout: 5000 });
+  for (const action of ['click', 'Enter']) {
+    await page.$eval('.cat-duet', (el) => el.getAnimations({ subtree: true }).forEach((a) => a.finish()));
+    if (action === 'click') await page.click('.cat-duet');
+    else await page.keyboard.press(action);
+    check('cats: replay via ' + action, await playing() && await page.$eval('.cat-duet', el => el === document.activeElement));
+  }
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.waitForSelector('.cat-duet[role="img"]');
+  check('cats: still illustration for reduced motion', !(await playing()));
+  await page.click('#debut .link-arrow');
+  await page.waitForSelector('.show-hero__actions');
+  check('cats: story leads to the show', page.url().endsWith('/shows/kot-i-povar'));
+  check('cats: no browser errors', page.errors.length === 0, page.errors.join(', '));
+  await page.close();
+}
+
+/* ---------- Illustrated playbill and album ---------- */
+{
+  const page = await newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  const cards = await page.$$eval('.play', (items) => items.map((item) => ({
+    show: item.querySelector('h3 a').pathname,
+    ticket: item.querySelector('.play__stub a').href,
+    day: item.querySelector('.play__day').dateTime,
+  })));
+  check('playbill: three different productions', new Set(cards.map((card) => card.show)).size === 3);
+  check('playbill: chronological order', cards.every((c, i) => !i || cards[i - 1].day <= c.day));
+  const names = () => text(page, '.cast-album__photos');
+  const first = await names();
+  await page.click('.cast-album__controls button:last-child');
+  check('album: turns the page', first && first !== await names());
+  await page.focus('.cast-album__controls button:first-child');
+  await page.keyboard.press('Enter');
+  check('album: previous pair via keyboard', first && first === await names());
+  await page.click('.promo__nav button:last-child');
+  check('announcements: manual navigation', (await text(page, '.promo__counter'))?.startsWith('2 /'));
+  // The title link deliberately covers the poster. Click where a visitor sees the art.
+  const art = await page.$('.play__art');
+  await art.scrollIntoView();
+  const box = await art.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForSelector('.show-hero__actions');
+  const target = await page.$eval('.show-hero__actions a', (a) => a.href);
+  check('playbill: cover opens the right show', new URL(page.url()).pathname === cards[0].show);
+  check('playbill: same ticket as show page', target === cards[0].ticket);
+  check('playbill: no browser errors', page.errors.length === 0, page.errors.join(', '));
   await page.close();
 }
 

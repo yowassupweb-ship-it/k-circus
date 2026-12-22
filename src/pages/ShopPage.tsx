@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ShoppingBag } from 'lucide-react';
+import { BookCartButton } from '../components/BookCartButton';
 import { PageHero } from '../components/PageHero';
 import { PRODUCTS, SHOP_BANNER, SHOP_REQUISITES } from '../data/shop';
-import { useCart } from '../context/CartContext';
 import { formatPrice, PLURAL_ITEMS, pluralize } from '../lib/format';
 import { usePageMeta } from '../lib/hooks';
 
@@ -11,9 +10,6 @@ export function ShopPage() {
     'Книжный магазин',
     'Книжный магазин Театра кошек Куклачёва: книги Юрия и Дмитрия Куклачёвых «Уроки доброты» с автографом, «Азбука», «Пушистый буклет» и другие издания.',
   );
-
-  const { add, items } = useCart();
-  const inCart = (id: string) => items.find((item) => item.id === id)?.qty ?? 0;
 
   return (
     <>
@@ -41,34 +37,23 @@ export function ShopPage() {
           </Link>
 
           <div className="products-grid">
-            {PRODUCTS.map((product) => {
-              const qty = inCart(product.id);
-              return (
-                <article key={product.id} className="product-card card">
-                  <Link to={`/shop/${product.id}`} className="product-card__media" tabIndex={-1} aria-hidden="true">
-                    <img src={product.image} alt="" loading="lazy" decoding="async" />
-                  </Link>
-                  <div className="product-card__body">
-                    <h3 className="product-card__title">
-                      <Link to={`/shop/${product.id}`}>{product.title}</Link>
-                    </h3>
-                    <p className="product-card__short">{product.short}</p>
-                    <div className="product-card__foot">
-                      <span className="product-card__price">{formatPrice(product.price)}</span>
-                      <button
-                        type="button"
-                        className="btn btn--primary btn--sm"
-                        onClick={() => add(product.id)}
-                      >
-                        <ShoppingBag size={16} aria-hidden="true" />
-                        {qty > 0 ? `В корзине: ${qty}` : 'В корзину'}
-                        <span className="sr-only">: «{product.title}»</span>
-                      </button>
-                    </div>
+            {PRODUCTS.map((product) => (
+              <article key={product.id} className="product-card card">
+                <Link to={`/shop/${product.id}`} className="product-card__media" tabIndex={-1} aria-hidden="true">
+                  <img src={product.image} alt="" loading="lazy" decoding="async" />
+                </Link>
+                <div className="product-card__body">
+                  <h3 className="product-card__title">
+                    <Link to={`/shop/${product.id}`}>{product.title}</Link>
+                  </h3>
+                  <p className="product-card__short">{product.short}</p>
+                  <div className="product-card__foot">
+                    <span className="product-card__price">{formatPrice(product.price)}</span>
+                    <BookCartButton book={product} />
                   </div>
-                </article>
-              );
-            })}
+                </div>
+              </article>
+            ))}
           </div>
 
           <div className="shop-requisites">

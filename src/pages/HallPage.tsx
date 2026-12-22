@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Armchair, ArrowRight, Fan, Eye, Grid3x3, Maximize2 } from 'lucide-react';
+import { Armchair, Fan, Eye, Grid3x3, Maximize2 } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { Lightbox } from '../components/Lightbox';
 import { usePageMeta } from '../lib/hooks';
@@ -42,7 +42,7 @@ export function HallPage() {
         lead="Зрительный зал в нашем театре очень удобный: небольшой подъём даёт возможность видеть пушистых артистов с любого места."
         crumbs={[
           { label: 'Главная', to: '/' },
-          { label: 'О театре' },
+          { label: 'О театре', to: '/#about' },
           { label: 'Схема зала' },
         ]}
       />
@@ -50,12 +50,12 @@ export function HallPage() {
       <section className="section section--flush-top" aria-label="Схема зрительного зала">
         <div className="container">
           <div className="hall-grid">
-            <div className="hall-scheme">
+            <div className="hall-scheme card">
               <button type="button" className="hall-scheme__zoom" onClick={() => setZoomOpen(true)}>
                 <img src={HALL_IMAGE} alt="Схема зрительного зала: партер, ложи 1 и 2, сцена" decoding="async" />
                 <span className="hall-scheme__hint">
                   <Maximize2 size={16} aria-hidden="true" />
-                  Нажмите, чтобы увеличить
+                  Увеличить схему
                 </span>
               </button>
               <p className="hall-scheme__caption small muted">
@@ -87,7 +87,6 @@ export function HallPage() {
               <div className="hall-info__actions">
                 <Link to="/afisha" className="btn btn--primary">
                   Выбрать спектакль
-                  <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <Link to="/faq" className="btn btn--secondary">
                   Вопросы о посещении

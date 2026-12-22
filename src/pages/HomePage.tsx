@@ -1,19 +1,21 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Baby, Clock, Send, Timer } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { VisitorIcon } from '../components/VisitorIcon';
+import { TicketLink, HistoryLink } from '../components/TheatreLinks';
+import { TelegramMark } from '../components/SocialMarks';
 import { PromoCarousel } from '../components/PromoCarousel';
 import { SectionHead } from '../components/SectionHead';
-import { EventRow } from '../components/EventRow';
+import { CastAlbum } from '../components/CastAlbum';
+import { StageTrim } from '../components/StageTrim';
+import { Playbill } from '../components/Playbill';
 import { ShowCard } from '../components/ShowCard';
 import { NewsCard } from '../components/NewsCard';
-import { SCHEDULE } from '../data/schedule';
 import { EVENTS } from '../data/news';
 import { PRODUCTIONS } from '../data/productions';
-import { PRODUCTION_BY_SLUG } from '../lib/catalog';
 import { HISTORY_FACTS } from '../data/history';
 import { CAT_STORIES } from '../data/cats';
 import { TELEGRAM_POSTERS } from '../data/promos';
 import { SITE } from '../data/site';
-import { formatDayMonth, PLURAL_EVENTS, pluralize } from '../lib/format';
 import { usePageMeta } from '../lib/hooks';
 
 export function HomePage() {
@@ -22,104 +24,71 @@ export function HomePage() {
     'Официальный сайт Театра кошек Куклачёва: афиша спектаклей, билеты, гастроли, история театра, труппа, экскурсии, магазин книг и проект «Кошки Донбасса».',
   );
 
-  const nextEvent = SCHEDULE[0];
-  const nextProduction = PRODUCTION_BY_SLUG[nextEvent.production];
-  const previewEvents = SCHEDULE.slice(0, 6);
   const featured = PRODUCTIONS.filter((p) => p.featured);
   const leadShow = featured[0];
   const sideShows = featured.slice(1, 4);
-  const latestNews = EVENTS.slice(0, 3);
+  const latestNews = EVENTS.slice(0, 4);
 
   return (
     <>
-      {/* ---------------- Hero ---------------- */}
-      <section className="hero">
-        <div className="hero-glow" aria-hidden="true" />
+      <section className="hero" aria-labelledby="theatre-name">
+        <StageTrim />
         <div className="container hero__grid">
-          <div className="hero__copy reveal">
-            <span className="eyebrow">Театр кошек Куклачёва · Москва</span>
-            <h1 className="display hero__title">
-              Где кошки — <span className="accent">артисты</span>.
+          <div className="hero__copy">
+            <div className="hero__since">
+              <span aria-hidden="true" />
+              Москва <i aria-hidden="true" /> с {SITE.founded} года
+              <span aria-hidden="true" />
+            </div>
+            <h1 className="hero__title" id="theatre-name">
+              Театр кошек{' '}
+              <span>
+                Куклачёва
+                <svg viewBox="0 0 425 35" aria-hidden="true" fill="currentColor">
+                  <path d="M2 30Q164 -14 395 11Q422 15 423 21Q422 25 406 22Q225 -2 16 32Q-5 36 2 30Z" />
+                  <path d="M122 28Q264 6 366 25Q390 31 362 28Q261 15 122 30Z" />
+                </svg>
+              </span>
             </h1>
-            <p className="lead hero__lead">
-              Единственный в мире театр кошек. На сцене — сказочные истории, головокружительные трюки и пушистые
-              артисты, которые говорят со зрителем на языке чувств.
+            <p className="hero__lead">
+              Единственный в мире театр, где главные роли играют кошки
             </p>
             <div className="hero__actions">
-              <Link to="/afisha" className="btn btn--primary btn--lg">
-                Выбрать спектакль
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <Link to="/history" className="btn btn--secondary btn--lg">
-                О театре
-              </Link>
+              <TicketLink />
+              <HistoryLink />
             </div>
-            <ul className="hero__facts">
-              <li>
-                <strong>Ближайший спектакль</strong>
-                <span>
-                  {formatDayMonth(nextEvent.date)}, {nextEvent.time} — «{nextProduction.title}»
-                </span>
-              </li>
-              <li>
-                <strong>Адрес</strong>
-                <span>Кутузовский проспект, 25</span>
-              </li>
-              <li>
-                <strong>Касса</strong>
-                <span>ежедневно с 11:00 до 19:00</span>
-              </li>
-            </ul>
           </div>
-
-          <div className="hero__showcase reveal">
-            <PromoCarousel />
+          <div className="hero__stage">
+            <img src="/art/curtain-call.webp"
+              srcSet="/art/curtain-call-small.webp 900w, /art/curtain-call.webp 1536w"
+              sizes="(max-width: 760px) 100vw, (min-width: 1440px) 765px, 54vw"
+              width="1536" height="1024" fetchPriority="high"
+              alt="Рыжий кот дотянулся лапкой до красного носа Юрия Куклачёва. За ними наблюдают ещё две кошки." />
           </div>
         </div>
+        <svg className="hero__edge" viewBox="0 0 1440 74" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="currentColor" d="M0 26Q150 66 367 40T763 36T1110 31T1440 27V75H0Z" />
+          <path className="hero__stitch" fill="none" strokeWidth="1.5" strokeDasharray="7 7" d="M0 37Q150 77 367 51T763 47T1110 42T1440 38" />
+        </svg>
       </section>
 
-      {/* ---------------- Ближайшие спектакли ---------------- */}
-      <section className="section section--canvas" aria-labelledby="home-afisha-title">
-        <div className="container">
-          <SectionHead
-            id="home-afisha-title"
-            eyebrow="Афиша"
-            title="Ближайшие спектакли"
-            lead={`${pluralize(SCHEDULE.length, PLURAL_EVENTS)} по ${formatDayMonth(SCHEDULE[SCHEDULE.length - 1].date)} — в театре на Кутузовском и на выездных площадках.`}
-            action={
-              <Link to="/afisha" className="link-arrow">
-                Вся афиша
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            }
-          />
-          <div className="home-events">
-            {previewEvents.map((event) => (
-              <EventRow key={event.id} event={event} production={PRODUCTION_BY_SLUG[event.production]} showDate />
-            ))}
-          </div>
-          <div className="home-events__more">
-            <Link to="/afisha" className="btn btn--secondary">
-              Смотреть всю афишу
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            <p className="small muted">Билеты — на tickets.mos.ru и intickets.ru</p>
-          </div>
-        </div>
-      </section>
+      <Playbill />
+
+      <div className="container home-announcement">
+        <PromoCarousel />
+      </div>
 
       {/* ---------------- О театре (dark band) ---------------- */}
       <section className="section section--tight">
         <div className="container">
-          <div className="about-band">
-            <div className="about-band__glow" aria-hidden="true" />
+          <div className="about-band" id="about">
             <div className="about-band__copy">
               <span className="eyebrow eyebrow--on-dark">О театре</span>
               <h2 className="h2">Территория любви и доброты</h2>
               <p className="about-band__lead">
-                Театр открыл двери 1 января 1990 года. Здесь нет слова «дрессировка» — только игра, терпение и
-                уважение к характеру каждой кошки. Небольшой подъём в зале, кресла без подлокотников и
-                климат-контроль: смотреть спектакль удобно с любого места.
+                1 января 1990 года Юрий Куклачёв открыл театр на Кутузовском проспекте. А задолго
+                до открытия у него уже были первые артисты — <Link to="/history#debut" className="about-band__story">Кутька и Стрелка</Link>.
+                Один выскакивал из огромной конфеты, другая никак не хотела расставаться с любимой кастрюлей.
               </p>
               <dl className="about-band__stats">
                 {HISTORY_FACTS.map((fact) => (
@@ -132,33 +101,24 @@ export function HomePage() {
               <div className="about-band__actions">
                 <Link to="/history" className="btn btn--light">
                   История театра
-                  <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <Link to="/troupe" className="btn btn--on-dark">
-                  Труппа
+                  Вся труппа
                 </Link>
               </div>
             </div>
-            <div className="about-band__media" aria-hidden="true">
-              <figure className="about-band__img about-band__img--main">
-                <img src="/uploads/ANT_4018.jpg" alt="" loading="lazy" decoding="async" />
-              </figure>
-              <figure className="about-band__img about-band__img--sub">
-                <img src="/uploads/ANT_3973.jpg" alt="" loading="lazy" decoding="async" />
-              </figure>
-            </div>
+            <CastAlbum />
           </div>
         </div>
       </section>
 
       {/* ---------------- Спектакли ---------------- */}
-      <section className="section" aria-labelledby="home-shows-title">
+      <section className="section section--flush-top" aria-labelledby="home-shows-title">
         <div className="container">
           <SectionHead
             id="home-shows-title"
             eyebrow="Репертуар"
-            title="Спектакли"
-            lead="Сказочные истории, бенефисы и музыкальные вечера — выберите свой."
+            title="На сцене театра"
             action={
               <Link to="/shows" className="link-arrow">
                 Все спектакли
@@ -193,7 +153,6 @@ export function HomePage() {
               <div className="cats-promo__actions">
                 <Link to="/cats" className="btn btn--primary">
                   Читать истории
-                  <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <Link to="/cats#kittens" className="btn btn--secondary">
                   Котята ищут дом
@@ -255,7 +214,7 @@ export function HomePage() {
                 rel="noopener noreferrer"
                 className="btn btn--primary btn--lg"
               >
-                <Send size={18} aria-hidden="true" />
+                <TelegramMark />
                 Подписаться на канал
               </a>
             </div>
@@ -278,40 +237,41 @@ export function HomePage() {
       </section>
 
       {/* ---------------- Полезно знать ---------------- */}
-      <section className="section section--tight section--flush-top" aria-label="Полезно знать">
+      <section className="section section--tight section--flush-top" aria-labelledby="visitor-guide">
         <div className="container">
           <div className="info-strip">
+            <div className="info-strip__head">
+              <h2 className="h3" id="visitor-guide">Перед визитом</h2>
+              <Link to="/faq" className="link-underline">Все вопросы и ответы</Link>
+            </div>
+            <Link to="/contacts" className="info-strip__item">
+              <VisitorIcon name="route" />
+              <div>
+                <h3 className="h4">Как добраться</h3>
+                <p>{SITE.addressShort}</p>
+              </div>
+            </Link>
             <div className="info-strip__item">
-              <span className="info-strip__icon" aria-hidden="true">
-                <Clock size={20} />
-              </span>
+              <VisitorIcon name="office" />
               <div>
                 <h3 className="h4">Касса театра</h3>
-                <p>Ежедневно с 11:00 до 19:00</p>
+                <p>Ежедневно с 11:00 до 19:00</p>
               </div>
             </div>
             <div className="info-strip__item">
-              <span className="info-strip__icon" aria-hidden="true">
-                <Timer size={20} />
-              </span>
+              <VisitorIcon name="watch" />
               <div>
                 <h3 className="h4">Длительность</h3>
-                <p>Большинство спектаклей — 1 час 40 минут с антрактом</p>
+                <p>Большинство спектаклей идут 1 час 40 минут с антрактом</p>
               </div>
             </div>
             <div className="info-strip__item">
-              <span className="info-strip__icon" aria-hidden="true">
-                <Baby size={20} />
-              </span>
+              <VisitorIcon name="kitten" />
               <div>
                 <h3 className="h4">Детям до трёх лет</h3>
                 <p>Вход в театр бесплатный</p>
               </div>
             </div>
-            <Link to="/faq" className="link-arrow info-strip__link">
-              Все вопросы и ответы
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
           </div>
         </div>
       </section>

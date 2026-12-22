@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
+import { PeekingCats } from './PeekingCats';
 import { SITE } from '../data/site';
 
 interface CtaBandProps {
@@ -15,7 +16,7 @@ export function CtaBand({
     <section className="section section--tight">
       <div className="container">
         <div className="cta-band">
-          <div className="cta-band__glow" aria-hidden="true" />
+          <PeekingCats />
           <div className="cta-band__text">
             <span className="eyebrow eyebrow--on-dark">Билеты</span>
             <h2 className="h2">{title}</h2>
@@ -24,7 +25,6 @@ export function CtaBand({
           <div className="cta-band__actions">
             <Link to="/afisha" className="btn btn--light btn--lg">
               Выбрать спектакль
-              <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <a href={SITE.phoneHref} className="btn btn--on-dark btn--lg">
               <Phone size={17} aria-hidden="true" />

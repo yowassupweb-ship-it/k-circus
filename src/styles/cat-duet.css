@@ -1,0 +1,156 @@
+.cat-duet {
+  --duet-whisker: var(--ink);
+  max-width: 320px;
+  margin-block: 0.6rem;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 20%;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.cat-duet svg {
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+html[data-ovz] .cat-duet { display: none; }
+
+.duet-squint, .duet-arm, .duet-flash { opacity: 0; }
+.duet-head { transform-origin: 0 70px; transform: rotate(5deg); }
+.duet-cook .duet-head { transform: rotate(-6deg); }
+.duet-mittens { transform-origin: 0 90px; }
+.duet-arm { transform-origin: 26px 87px; }
+.duet-heart { transform-origin: 151px 24px; }
+.duet-flash { transform-origin: 151px 55px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* All parts share a single timeline so the paws meet on the same beat. */
+  .cat-duet[data-playing] {
+    --act: 4.5s cubic-bezier(0.38, 0, 0.24, 1);
+  }
+
+  .cat-duet[data-playing] .duet-sweet .duet-cat { animation: sweet-pop var(--act); }
+  .cat-duet[data-playing] .duet-cook .duet-cat { animation: pan-peek var(--act); }
+  .cat-duet[data-playing] .duet-sweet .duet-mittens { animation: sweet-grip var(--act); }
+  .cat-duet[data-playing] .duet-cook .duet-mittens { animation: pan-grip var(--act); }
+  .cat-duet[data-playing] .duet-head { animation: kitten-nod var(--act); }
+  .cat-duet[data-playing] .duet-look { animation: kitten-look var(--act); }
+  .cat-duet[data-playing] .duet-eyes { animation: kitten-blink var(--act); }
+  .cat-duet[data-playing] .duet-squint { animation: kitten-smile var(--act); }
+  .cat-duet[data-playing] .duet-arm { animation: kitten-five var(--act); }
+  .cat-duet[data-playing] .duet-lift { animation: kitten-lift var(--act); }
+  .cat-duet[data-playing] .duet-flash { animation: five-flash var(--act); }
+  .cat-duet[data-playing] .duet-heart { animation: five-heart var(--act); }
+  .cat-duet[data-playing] .duet-sparks { animation: five-stars var(--act); }
+  .cat-duet:is(:hover, :focus-visible) .duet-heart { transform: scale(1.18); }
+  .duet-heart { transition: transform 180ms ease-out; }
+
+  @media (hover: hover) {
+    .duet-look { transition: transform 160ms ease-out; }
+    .cat-duet:hover .duet-look { transform: translate(var(--look-x, 0px), var(--look-y, 0px)); }
+    .cat-duet:hover .duet-cook .duet-look {
+      transform: translate(calc(-1 * var(--look-x, 0px)), var(--look-y, 0px));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* A still from the moment the paws touch. */
+  .duet-arm { opacity: 1; transform: rotate(41deg); }
+  .duet-lift, .duet-eyes { opacity: 0; }
+  .duet-squint { opacity: 1; }
+  .duet-cook .duet-head { transform: rotate(5deg); }
+}
+
+@keyframes sweet-pop {
+  0%, 28%, 42%, 62%, 78%, 100% { transform: translateY(0); }
+  7%, 13% { transform: translateY(75px); }
+  17% { transform: translateY(64px); }
+  22% { transform: translateY(-7px); }
+  46%, 72% { transform: translateY(6px); }
+  53% { transform: translateY(-3px); }
+  88% { transform: translateY(4px); }
+}
+
+@keyframes pan-peek {
+  0%, 37%, 42%, 62%, 81%, 100% { transform: translateY(0); }
+  9%, 20% { transform: translateY(77px); }
+  25%, 28% { transform: translateY(48px); }
+  33% { transform: translateY(-6px); }
+  46%, 74% { transform: translateY(6px); }
+  53% { transform: translateY(-3px); }
+  93% { transform: translateY(4px); }
+}
+
+@keyframes sweet-grip {
+  0%, 25%, 100% { transform: scale(1); }
+  5%, 20% { transform: scale(0); }
+}
+
+@keyframes pan-grip {
+  0%, 36%, 100% { transform: scale(1); }
+  7%, 31% { transform: scale(0); }
+}
+
+@keyframes kitten-nod {
+  13%, 30% { transform: rotate(-7deg); }
+  40% { transform: rotate(9deg); }
+  46% { transform: rotate(-2deg); }
+  52%, 60% { transform: rotate(10deg); }
+  68% { transform: rotate(-6deg); }
+  77% { transform: rotate(2deg); }
+}
+
+@keyframes kitten-look {
+  0%, 20%, 81%, 100% { transform: none; }
+  28%, 48% { transform: translate(4px, 2px); }
+  52%, 61% { transform: translate(1px, -1px); }
+  66%, 75% { transform: translate(3px, -3px); }
+}
+
+@keyframes kitten-blink {
+  0%, 35.5%, 38.5%, 50%, 61%, 86.5%, 89.5%, 100% { transform: scaleY(1); }
+  37%, 51%, 60%, 88% { transform: scaleY(0); }
+}
+
+@keyframes kitten-smile {
+  0%, 36%, 38%, 50%, 61%, 87%, 89%, 100% { opacity: 0; }
+  37%, 51%, 60%, 88% { opacity: 1; }
+}
+
+@keyframes kitten-lift {
+  0%, 43%, 72%, 100% { transform: scale(1); }
+  47%, 68% { transform: scale(0); }
+}
+
+@keyframes kitten-five {
+  0%, 45%, 70%, 100% { opacity: 0; transform: translateY(48px) rotate(12deg); }
+  47%, 67% { opacity: 1; transform: translateY(24px) rotate(29deg); }
+  52%, 57% { opacity: 1; transform: rotate(41deg); }
+  61% { opacity: 1; transform: translateY(4px) rotate(24deg); }
+}
+
+@keyframes five-flash {
+  0%, 51%, 100% { opacity: 0; transform: scale(0.45); }
+  53% { opacity: 1; transform: scale(0.86); }
+  61% { opacity: 0; transform: scale(1.3); }
+}
+
+@keyframes five-heart {
+  6%, 51% { transform: translateY(32px) scale(0); }
+  59% { transform: translateY(-3px) scale(1.2) rotate(-8deg); }
+  67% { transform: translateY(1px) scale(0.91) rotate(4deg); }
+  76% { transform: scale(1.08); }
+  84% { transform: scale(1); }
+}
+
+@keyframes five-stars {
+  0%, 25%, 39%, 57%, 100% { opacity: 1; }
+  8%, 20%, 50% { opacity: 0; }
+  33% { opacity: 0.55; }
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { PROMOS } from '../data/promos';
@@ -7,6 +7,8 @@ import { useMediaQuery } from '../lib/hooks';
 const AUTOPLAY_MS = 6500;
 
 export function PromoCarousel() {
+  const root = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
   const [index, setIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -20,7 +22,18 @@ export function PromoCarousel() {
     [total],
   );
 
-  const playing = !userPaused && !hovered && !focusWithin && !reducedMotion;
+  // The announcement is below the playbill. Start with the first slide when it comes into view.
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio >= 0.3), {
+      threshold: 0.3,
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const playing = visible && !userPaused && !hovered && !focusWithin && !reducedMotion;
 
   useEffect(() => {
     if (!playing) return;
@@ -30,6 +43,7 @@ export function PromoCarousel() {
 
   return (
     <section
+      ref={root}
       className="promo"
       aria-roledescription="карусель"
       aria-label="Главные события театра"
@@ -42,18 +56,26 @@ export function PromoCarousel() {
     >
       <div className="promo__card">
         <Link to={slide.href} className="promo__media" tabIndex={-1} aria-hidden="true">
-          <img key={slide.id} src={slide.image} alt="" className="promo__img" />
+          <img key={slide.id} src={slide.image} alt="" loading="lazy" className="promo__img" />
         </Link>
 
         <div className="promo__body">
-          <div className="promo__text" key={`text-${slide.id}`} aria-live="polite">
-            <p className="promo__eyebrow">{slide.eyebrow}</p>
-            <h2 className="promo__title">{slide.title}</h2>
-            <p className="promo__desc">{slide.text}</p>
-            <Link to={slide.href} className="link-arrow promo__link">
-              {slide.cta}
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+          <div className="promo__texts" aria-live={playing ? 'off' : 'polite'}>
+            {PROMOS.map((item, i) => (
+              <div
+                className={`promo__text${i === index ? ' is-active' : ''}`}
+                key={`text-${item.id}`}
+                aria-hidden={i === index ? undefined : true}
+              >
+                <p className="promo__eyebrow">{item.eyebrow}</p>
+                <h2 className="promo__title">{item.title}</h2>
+                <p className="promo__desc">{item.text}</p>
+                <Link to={item.href} className="link-arrow promo__link" tabIndex={i === index ? undefined : -1}>
+                  {item.cta}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            ))}
           </div>
 
           <div className="promo__controls">
@@ -78,6 +100,7 @@ export function PromoCarousel() {
               <button
                 type="button"
                 className="icon-btn icon-btn--bordered icon-btn--sm"
+                hidden={reducedMotion}
                 onClick={() => setUserPaused((v) => !v)}
                 aria-label={userPaused ? 'Запустить слайдшоу' : 'Остановить слайдшоу'}
                 aria-pressed={userPaused}

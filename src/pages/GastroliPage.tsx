@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarDays, Mail, MapPin, Phone, Theater } from 'lucide-react';
+import { CalendarDays, Mail, MapPin, Phone, Theater } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { GASTROLI } from '../data/gastroli';
 import { CONTACT_TOUR_ORGANIZERS } from '../data/contacts';
@@ -65,7 +65,6 @@ export function GastroliPage() {
                     className="btn btn--primary gastro-card__btn"
                   >
                     Купить билет
-                    <ArrowUpRight size={17} aria-hidden="true" />
                     <span className="sr-only"> (откроется в новой вкладке)</span>
                   </a>
                 </article>
@@ -113,7 +112,6 @@ export function GastroliPage() {
                 className="btn btn--light"
               >
                 {CONTACT_TOUR_ORGANIZERS.raiderLabel}
-                <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             </div>
           </div>

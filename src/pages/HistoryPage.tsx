@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
+import { CatDuet } from '../components/CatDuet';
 import { CtaBand } from '../components/CtaBand';
 import { HISTORY_FACTS, HISTORY_HERO, HISTORY_SECTIONS } from '../data/history';
 import type { HistoryBlock } from '../data/history';
@@ -47,7 +47,7 @@ export function HistoryPage() {
         lead={HISTORY_HERO.lead}
         crumbs={[
           { label: 'Главная', to: '/' },
-          { label: 'О театре' },
+          { label: 'О театре', to: '/#about' },
           { label: 'История' },
         ]}
       />
@@ -99,11 +99,17 @@ export function HistoryPage() {
                 <h2 className="h2" id={`history-${section.id}-title`}>
                   {section.title}
                 </h2>
+                {section.id === 'debut' && <CatDuet />}
               </div>
               <div className="history-section__body">
                 {section.blocks.map((block, j) => (
                   <Block key={j} block={block} />
                 ))}
+                {section.id === 'debut' && (
+                  <Link to="/shows/kot-i-povar" className="link-arrow">
+                    Спектакль Владимира Куклачёва «Кот и повар»
+                  </Link>
+                )}
               </div>
             </div>
           </div>
@@ -129,7 +135,6 @@ export function HistoryPage() {
               </Link>
               <Link to="/cats" className="btn btn--ghost">
                 Кошки Донбасса
-                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
           </div>

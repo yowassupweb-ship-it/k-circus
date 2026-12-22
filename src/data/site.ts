@@ -75,7 +75,6 @@ export const SITE = {
   vk: 'https://vk.com/club37179043',
   tickets: 'https://tickets.mos.ru/widget/list?agent_id=museum301_notmos&system_name=yusya',
   refundUrl: 'https://tickets.mos.ru/widget/return/registration',
-  refundQr: '/assets/img/ticket-refund-qr-20261216.png',
   culture: 'https://www.mos.ru/kultura/',
   cultureContacts: 'https://www.mos.ru/kultura/contacts/',
   busGov: 'https://bus.gov.ru/info-card/449230',

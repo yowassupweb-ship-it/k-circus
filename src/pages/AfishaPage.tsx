@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarX2, Info, RotateCcw, Search, Ticket, X } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
+import { Select } from '../components/Select';
 import { EventRow } from '../components/EventRow';
 import { EmptyState } from '../components/States';
 import { SCHEDULE, type ScheduleEvent } from '../data/schedule';
@@ -114,9 +115,10 @@ export function AfishaPage() {
   return (
     <>
       <PageHero
+        usher
         eyebrow="Афиша"
         title="Что идёт в театре"
-        lead="Спектакли в Театре кошек Куклачёва на Кутузовском, гастроли и выездные показы. Выберите месяц, площадку или дату — билеты продаются на tickets.mos.ru и intickets.ru."
+        lead="Выберите день и площадку. В афише собраны спектакли на Кутузовском, выездные показы и гастроли."
         crumbs={[
           { label: 'Главная', to: '/' },
           { label: 'Афиша' },
@@ -193,23 +195,20 @@ export function AfishaPage() {
                 </div>
 
                 <div className="field afisha-filters__venue">
-                  <label htmlFor="afisha-venue" className="sr-only">
-                    Площадка
-                  </label>
-                  <select
+                  <Select<VenueFilter>
                     id="afisha-venue"
-                    className="field__control"
+                    label="Площадка"
                     value={venue}
-                    onChange={(event) => chooseVenue(event.target.value as VenueFilter)}
-                  >
-                    <option value="all">Все площадки</option>
-                    {venueOptions.map((id) => (
-                      <option key={id} value={id}>
-                        {VENUES[id].name}
-                        {VENUES[id].city !== 'Москва' ? `, ${VENUES[id].city}` : ''}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={chooseVenue}
+                    options={[
+                      { value: 'all', label: 'Все площадки' },
+                      ...venueOptions.map(id => ({
+                        value: id,
+                        label: VENUES[id].name,
+                        detail: VENUES[id].city !== 'Москва' ? VENUES[id].city : undefined,
+                      })),
+                    ]}
+                  />
                 </div>
               </div>
             </div>

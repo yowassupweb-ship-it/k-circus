@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { useLocation } from 'react-router-dom';
 
@@ -16,7 +16,7 @@ export function usePageMeta(title: string, description?: string) {
 /** Scrolls to the top on route change, or to the #hash target when present. */
 export function useScrollRestoration() {
   const { pathname, hash } = useLocation();
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (hash) {
       const id = decodeURIComponent(hash.slice(1));
       const timer = window.setTimeout(() => {
@@ -25,7 +25,7 @@ export function useScrollRestoration() {
       }, 80);
       return () => window.clearTimeout(timer);
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname, hash]);
 }
 

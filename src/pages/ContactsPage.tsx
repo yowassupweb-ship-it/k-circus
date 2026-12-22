@@ -1,3 +1,4 @@
+import { TelegramMark, VkMark } from '../components/SocialMarks';
 import { Link } from 'react-router-dom';
 import {
   Accessibility,
@@ -81,7 +82,6 @@ export function ContactsPage() {
                 </div>
                 <a href={SITE.mapLink} target="_blank" rel="noopener noreferrer" className="btn btn--secondary btn--sm">
                   Открыть в Яндекс.Картах
-                  <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -197,7 +197,6 @@ export function ContactsPage() {
                 className="btn btn--secondary btn--sm contacts-card__btn"
               >
                 {CONTACT_TOUR_ORGANIZERS.raiderLabel}
-                <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -236,13 +235,13 @@ export function ContactsPage() {
                 </li>
                 <li>
                   <a href={SITE.vk} target="_blank" rel="noopener noreferrer" className="link-arrow">
-                    Группа ВКонтакте
+                    <VkMark /> Группа ВКонтакте
                     <ArrowUpRight size={15} aria-hidden="true" />
                   </a>
                 </li>
                 <li>
                   <a href={SITE.telegram} target="_blank" rel="noopener noreferrer" className="link-arrow">
-                    Telegram-канал
+                    <TelegramMark /> Telegram-канал
                     <ArrowUpRight size={15} aria-hidden="true" />
                   </a>
                 </li>

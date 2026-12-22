@@ -1,7 +1,8 @@
 import { PageHero } from '../components/PageHero';
 import { CtaBand } from '../components/CtaBand';
 import { ANIMALS, PEOPLE } from '../data/troupe';
-import { PLURAL_SHOWS, pluralize } from '../lib/format';
+import { AnimalGallery } from '../components/AnimalGallery';
+import { pluralize } from '../lib/format';
 import { usePageMeta } from '../lib/hooks';
 
 export function TroupePage() {
@@ -18,7 +19,7 @@ export function TroupePage() {
         lead="Артисты, которые каждый день выходят на сцену. Без людей не было бы номеров, а без хвостатых — самого театра."
         crumbs={[
           { label: 'Главная', to: '/' },
-          { label: 'О театре' },
+          { label: 'О театре', to: '/#about' },
           { label: 'Труппа' },
         ]}
       >
@@ -63,34 +64,7 @@ export function TroupePage() {
         </div>
       </section>
 
-      <section className="section section--canvas" id="animals" aria-labelledby="troupe-animals-title">
-        <div className="container">
-          <div className="section-head">
-            <div className="section-head__text">
-              <span className="eyebrow">Хвостатые</span>
-              <h2 className="h2" id="troupe-animals-title">
-                Кошки и собаки
-              </h2>
-              <p className="lead">
-                Пушистые артисты с характерами и привычками. Каждый из них выходит на сцену только потому, что ему
-                это нравится.
-              </p>
-            </div>
-            <p className="small muted troupe-count">{pluralize(ANIMALS.length, PLURAL_SHOWS)}</p>
-          </div>
-
-          <ul className="animals-grid">
-            {ANIMALS.map((animal) => (
-              <li key={animal.name} className="animal-card">
-                <div className="animal-card__photo">
-                  <img src={animal.img} alt="" loading="lazy" decoding="async" />
-                </div>
-                <h3 className="animal-card__name">{animal.name}</h3>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <AnimalGallery />
 
       <CtaBand />
     </>
